@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Artemis investor keynote</title>
+<meta name="claude:search" content="An animated, full-screen investor presentation for Artemis Biolabs. Twenty-four scenes follow a lab leader through one day, then introduce three levels of analysis and one product for the whole experiment. Letters and dots on near-black gather into a dodecahedron, a tooth, an eye and charts. Move with arrow keys, taps or swipes; press N for speaker notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#040707;--ink:#f1f1ea;--soft:#b3bfbd;--dim:#8a9896;--teal:#53d6ba;--orange:#f29a63;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+#stage{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;cursor:default}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene{position:absolute;inset:0;visibility:hidden;pointer-events:none;transition:visibility 0s .45s}
+.scene.on{visibility:visible;transition-delay:0s}
+.copy{position:absolute;left:5.2vw;width:38vw;top:0;bottom:0;display:grid;align-content:center;padding:7vh 0 9vh}
+.k{margin:0 0 2.4vh;font:500 var(--ks)/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+h2{margin:0;font-weight:400;font-size:var(--hs);line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
+.sub{margin:2.8vh 0 0;font-size:var(--ps);line-height:1.42;color:var(--soft);text-wrap:pretty}
+.src{margin:3.6vh 0 0;font:500 var(--ss)/1.55 var(--mono);color:var(--dim)}
+.flag{color:var(--orange)}
+.lv,.pr{list-style:none;margin:3.2vh 0 0;padding:0;font-size:var(--ps);line-height:1.4;color:var(--soft)}
+.lv li{padding:1.5vh 0;border-top:1px solid #26302f}.lv b{color:var(--ink);font-weight:600}.lv .t b{color:var(--teal)}.lv .o b{color:var(--orange)}
+.pr li{display:flex;align-items:baseline;gap:1.2em;padding:1.3vh 0;border-top:1px solid #26302f}.pr b{flex:none;white-space:nowrap;width:5.4em;font-size:1.55em;font-weight:400;color:var(--teal);letter-spacing:-.01em}
+.center .copy{left:14vw;width:72vw;top:auto;bottom:0;height:39vh;align-content:start;text-align:center;padding:0}
+.center .sub{max-width:41em;margin:2vh auto 0}.center .src{margin-top:2vh}.center .k{margin-bottom:1.6vh}
+.shot{position:absolute;border-radius:10px;display:block}
+.team{position:absolute;left:48vw;right:5vw;top:0;bottom:0;display:flex;align-items:center;gap:3vw}
+figure{margin:0;flex:1}figure img{width:100%;max-width:19vw;aspect-ratio:1;object-fit:cover;object-position:50% 15%;border-radius:6px;filter:grayscale(1) contrast(1.05);display:block}
+figcaption{margin-top:2vh}figcaption b{display:block;font-weight:400;font-size:calc(var(--ps)*1.25)}figcaption i{display:block;font:500 var(--ss)/1.6 var(--mono);color:var(--teal);margin:.3em 0 .7em}figcaption span{display:block;font-size:calc(var(--ps)*.88);line-height:1.4;color:var(--soft)}
+.r{opacity:0;transform:translateY(18px);transition:opacity .35s ease,transform .35s ease}
+.on .r{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.45s + var(--i,0)*.16s)}
+.first.on .r{transition-delay:calc(1.9s + var(--i,0)*.35s)}
+.note{display:none}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:4px;padding:0 calc(14px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));transition:opacity .5s}
+#bar button{width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--dim);display:grid;place-items:center;cursor:pointer}
+#bar button:hover{color:var(--ink)}#bar button:focus-visible{outline:2px solid var(--teal);outline-offset:-4px}#bar button[aria-pressed=true]{color:var(--teal)}
+#bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#track{flex:1;height:2px;margin:0 12px;background:#1d2625;border-radius:2px;overflow:hidden}#fill{height:100%;width:100%;background:var(--teal);transform-origin:0 50%;transform:scaleX(0);transition:transform .8s ease}
+#count{font:500 13px/1 var(--mono);color:var(--dim);min-width:5.2em;text-align:center}
+.idle #bar:not(:focus-within){opacity:.6}
+.sro{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;opacity:0;pointer-events:none}
+#notes{position:absolute;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(860px,calc(100vw - 32px));max-height:44vh;overflow:auto;touch-action:pan-y;background:#0d1514;border:1px solid #2b3837;border-radius:10px;padding:16px 20px;font-size:17px;line-height:1.55;color:var(--ink);-webkit-user-select:text;user-select:text}
+#notes[hidden]{display:none}
+:root{--hs:min(4.4vw,8.8vh);--ps:max(14px,min(1.62vw,3.1vh));--ks:max(13px,min(.92vw,1.8vh));--ss:max(12.5px,min(.95vw,1.75vh))}
+@media (max-height:480px) and (min-aspect-ratio:1/1){:root{--ss:11.5px;--ks:12px}.copy{padding:2vh 0 46px}.sub,.lv,.pr{margin-top:1.8vh}.src{margin-top:2vh}.lv li,.pr li{padding:.7vh 0}.team{padding-bottom:40px}figure img{max-width:15vw}figcaption{margin-top:1vh}.center .copy{height:45vh;padding:0 0 48px}.center .sub{margin-top:1.2vh}.center .src{margin-top:1vh}.center .k{margin-bottom:1vh}}
+@media (max-aspect-ratio:1/1){
+:root{--hs:min(8.8vw,5vh);--ps:min(4.5vw,2.35vh);--ks:13px;--ss:13px}
+.copy,.center .copy{left:6vw;width:88vw;top:46vh;bottom:calc(58px + env(safe-area-inset-bottom));height:auto;align-content:start;text-align:left;padding:0}
+.k,.center .k{margin-bottom:1.2vh}.sub,.center .sub{margin:1.6vh 0 0}.src,.center .src{margin-top:1.8vh}.lv,.pr{margin-top:1.8vh}.lv li,.pr li{padding:.9vh 0}.pr b{width:5.3em;font-size:1.25em}.pr li{gap:.8em}
+.team{left:6vw;right:6vw;top:calc(20px + env(safe-area-inset-top));bottom:54vh;gap:5vw;align-items:flex-start}figure img{max-width:none;aspect-ratio:auto;height:15vh}figcaption{margin-top:1vh}figcaption i{margin:.1em 0 .4em}figcaption b{font-size:var(--ps)}figcaption span{font-size:max(14px,calc(var(--ps)*.82))}
+#notes{max-height:34vh}
+}
+@media (prefers-reduced-motion:reduce){.r,.on .r,.first.on .r,#fill{transition:none;transform:none}#fill{transform:scaleX(var(--p,0))}}
+</style></head><body>
+<main id="stage"><canvas id="cv" aria-hidden="true"></canvas>
+<section class="scene side" id="s-open" data-f="solid" aria-label="1 of 24">
+<div class="copy"><p class="k r">Artemis Biolabs</p><h2 class="r">Ask the question.<br>We’ll handle<br>the rest.</h2><p class="sub r">Logan Beharry and Bella Germano</p></div>
+<aside class="note">Hi, I’m Logan, and this is Artemis, which I run with Bella. Science starts with a question. We want scientists to stay with the question, while we handle everything underneath it. Let me start with one.</aside></section>
+<section class="scene side" id="s-crowns" data-f="toothQ" aria-label="2 of 24">
+<div class="copy"><p class="k r">A question</p><h2 class="r">Why do some people need four crowns, and others none?</h2></div>
+<aside class="note">Has anyone here had a crown? Some people need four of them. Some people never need one. Any guesses why? Candy is a good guess. Hold on to yours for a second.</aside></section>
+<section class="scene side" id="s-answer" data-f="toothA" aria-label="3 of 24">
+<div class="copy"><p class="k r">What we found</p><h2 class="r">A clue was sitting in the data.</h2><p class="sub r">A dentist who studies teeth paid thousands of dollars for an analysis, and the question stayed open. We went back to the same data. In teeth that could not heal, immune cells stood out. Now there is something to test.</p><p class="sro">A drawing of a tooth whose center fills with immune cells.</p><p class="src r">Artemis reanalysis of published data. An early finding. <span class="flag">To confirm: permission to tell this story.</span></p></div>
+<aside class="note">A dentist had asked exactly that. They collected the data and paid thousands of dollars to have it analyzed, and the question stayed open. We went back to the same data. In the teeth that could not heal, immune cells stood out. It is an early lead, and now there is something to test.</aside></section>
+<section class="scene side" id="s-traction" data-f="bars" aria-label="4 of 24">
+<div class="copy"><p class="k r">November, our first month</p><h2 class="r">$13,000 in.<br>Under $1,000 out.</h2><p class="sub r">One client is now introducing us to three more lab heads.</p><p class="src r">Bars are to scale. Our figures, unaudited.</p></div>
+<aside class="note">Work like that is what labs pay us for. In November, our first month, labs paid us thirteen thousand dollars, and we spent under a thousand. One client is now introducing us to three more lab heads.</aside></section>
+<section class="scene side" id="s-morning" data-f="lab" aria-label="5 of 24">
+<div class="copy"><p class="k r">7:30 AM</p><h2 class="r">Dr. Petri has five people and five experiments.</h2><p class="sub r">Every one came back overnight, with about 300 GB of results each.</p><p class="src r">Dr. Petri and this lab are invented for illustration.</p></div>
+<aside class="note">So why did that dentist need us at all? Let me show you a day. Meet Dr. Petri, who runs a small lab. It is seven thirty. Five people, five experiments, and all five just came back. Each one is about three hundred gigabytes. Everybody is excited, and nobody in the room can read it.</aside></section>
+<section class="scene side" id="s-noon" data-f="queue" aria-label="6 of 24">
+<div class="copy"><p class="k r">Noon</p><h2 class="r">All five join the same line.</h2><p class="sub r">Hiring a specialist costs about $98,920 a year. Renting one runs $120 to $192 an hour. In one university survey, 31% of researchers had data ready and could not analyze it.</p><p class="src r">US Bureau of Labor Statistics, 2025. Northwestern core rates, FY2027. Geskin et al., 2015.</p></div>
+<aside class="note">By noon all five are in line for the same analyst. Hiring your own costs about a hundred thousand dollars a year. Renting one costs up to a hundred and ninety-two dollars an hour, after you wait. In one survey, almost a third of researchers were stuck right here, with data they had already paid for.</aside></section>
+<section class="scene side" id="s-months" data-f="months" aria-label="7 of 24">
+<div class="copy"><p class="k r">3:00 PM</p><h2 class="r">Eight months, before the real experiment.</h2><p class="sub r">That is how long Bella once spent perfecting a single protocol. A mistake made early stays hidden while salaries, supplies and grant money keep going out.</p><p class="sro">Eight blocks of dots, one for each month, filling in day by day.</p><p class="src r">Each dot is a day.</p></div>
+<aside class="note">The wait is only part of the cost. Each dot here is a day. Bella once spent eight months getting one protocol right, and that was the warm-up before the real experiment. When a mistake slips in early, nobody sees it until the data comes back, and by then the money is spent.</aside></section>
+<section class="scene side" id="s-marr" data-f="eye" aria-label="8 of 24">
+<div class="copy"><p class="k r">5:00 PM</p><h2 class="r">Nobody got to the question.</h2><p class="sub r">An old idea explains why. In his book <i>Vision</i>, David Marr asked how the brain sees. Anything that handles information, he argued, has to be understood at three levels.</p><p class="src r">David Marr, Vision, 1982.</p></div>
+<aside class="note">At five, the lab goes home, and nobody has touched the question they came in with. I studied computation and the brain at Caltech, and there is one idea from that world that explains this day. David Marr wanted to know how we see. He said you have to look at three levels.</aside></section>
+<section class="scene side" id="s-levels" data-f="levels" aria-label="9 of 24">
+<div class="copy"><p class="k r">Marr’s three levels</p><h2 class="r">Why. How.<br>With what.</h2><ul class="lv r"><li><b>Why</b> is the question being asked.</li><li class="t"><b>How</b> is the method that answers it.</li><li class="o"><b>With what</b> is the machinery that runs it.</li></ul><p class="src r">Marr called them computational, algorithmic and implementational.</p></div>
+<aside class="note">Why: what question are we answering? How: what method gets us there? With what: which machines and files actually do the work? A brain has all three. So does a cash register. So does every experiment in biology.</aside></section>
+<section class="scene side" id="s-split" data-f="split" aria-label="10 of 24">
+<div class="copy"><p class="k r">Inside a lab today</p><h2 class="r">Three levels, held together by one tired person.</h2><p class="sub r">The question lives in a Word document. The method waits in a queue. The data sits on a hard drive. Dr. Petri belongs at the top and spends the day at the bottom.</p></div>
+<aside class="note">Here is the trouble. In a lab today, those levels live in different places. The question is in a Word document. The method is in somebody’s queue. The data is on a hard drive under a desk. Dr. Petri spends the day carrying things between them.</aside></section>
+<section class="scene center" id="s-one" data-f="one" aria-label="11 of 24">
+<div class="copy"><p class="k r">The idea</p><h2 class="r">One product for all three levels.</h2><p class="sub r">We want to be the Apple of bioinformatics: every layer built together, so the scientist can stay with the question. Analysis comes first.</p></div>
+<aside class="note">So we are putting all three levels in one product. Apple built the hardware and the software together, so you never had to think about either. We want that for biology. The scientist keeps the question. Artemis carries the how, and the with what.</aside></section>
+<section class="scene side" id="s-today" data-f="pour" aria-label="12 of 24">
+<img class="shot r" src="viewer.png" alt="The Artemis workspace: a colored map of a brain tumor section, a gene list, a heatmap and a box for asking questions"><div class="copy"><p class="k r">What works today</p><h2 class="r">Send the data. Ask. Check the answer.</h2><p class="sub r">Our team and software return figures, code and a cited report, in a workspace the lab can explore.</p><p class="src r">Our workspace, showing published data (Ren et al., 2023).</p></div>
+<aside class="note">This part is real today. A lab sends us its data. Back come figures, the code, and a report where every claim links to its source. This is our workspace, with a published brain tumor sample in it. You can click on the tissue, and you can ask it a question.</aside></section>
+<section class="scene side" id="s-tumor" data-f="panels" aria-label="13 of 24">
+<div class="copy"><p class="k r">A brain surgeon asked</p><h2 class="r">Which of these cells is the tumor?</h2><p class="sub r">Software disagrees, and the answer steers the research. We ran twelve methods on one piece of brain tumor and ranked them. In an early test, a simple method beat a large AI model.</p><p class="sro">Twelve copies of one tissue sample, each colored differently by a different method. One is marked as the best match.</p><p class="src r">Artemis benchmark on published data. Being written up with the surgeon.</p></div>
+<aside class="note">Here is who else has asked. A brain surgeon who runs a tumor lab wanted to know which cells are tumor and which are healthy tissue reacting to it. Different software gives different answers. So we ran twelve methods on the same piece of tumor and ranked them. In an early test, a simple method beat a large AI model. We are writing that up together.</aside></section>
+<section class="scene side" id="s-lungs" data-f="lungs" aria-label="14 of 24">
+<div class="copy"><p class="k r">A newborn intensive care doctor asked</p><h2 class="r">Does this happen in real babies?</h2><p class="sub r">The finding came from rats. We searched 43,000 cells from the lungs of seven infants, already public. In two of them, the same kind of altered blood vessel cell turned up.</p><p class="src r">Artemis analysis of a public infant lung atlas. Two infants is a lead that needs more data.</p></div>
+<aside class="note">This doctor cares for the smallest newborns, and had found a problem in the lungs of rats. Does it happen in real babies? Nobody had to run a new experiment. The data was already public. We searched forty-three thousand cells from seven infants, and in two of them we found the same kind of altered vessel cell. Two is a small number. It is also a reason to look harder.</aside></section>
+<section class="scene side" id="s-uses" data-f="uses" aria-label="15 of 24">
+<div class="copy"><p class="k r">Six questions, six labs</p><h2 class="r">Every one began with data that was already public.</h2><p class="sub r">We read a lab’s paper, repeat its result, and take the next question to the person who wrote it. That first look is free, and it is how we meet our customers.</p><p class="sro">Six small drawings: newborn lungs, Alzheimer’s, gut nerves, colon cancer, spinal cord and brain aging.</p><p class="src r">Artemis analyses, late 2026. Not all are paying clients.</p></div>
+<aside class="note">And it keeps going. Alzheimer’s. The nerves of the gut. Stress and colon cancer. Injured spinal cords. Aging brains. Every one began with published data. We read the paper, repeat the result, and bring the lab its next question. The head of one large Alzheimer’s lab told us he almost never answers emails like ours. He answered this one.</aside></section>
+<section class="scene side" id="s-why" data-f="paper" aria-label="16 of 24">
+<div class="copy"><p class="k r">Why us</p><h2 class="r">Code and charts are getting cheap. Judgment isn’t.</h2><p class="sub r">Many AI products give the scientist another tool to run. We find the question a paper left open and stay until there is an answer. Every answer we deliver makes the next one faster.</p><p class="sro">A page of text is read line by line until one line, the question left open, lights up.</p></div>
+<aside class="note">This is a crowded field, and some of the others are good. Most of them give a scientist one more tool to run. We start with the question the paper left open, and we own the work until there is an answer. The labs we focus on, the ones that map tissue cell by cell, keep asking the same kinds of question. So each answer makes the next one faster.</aside></section>
+<section class="scene side" id="s-next" data-f="ring" aria-label="17 of 24">
+<div class="copy"><p class="k r">Where we are going</p><h2 class="r">Today, the analysis.<br>Next, the whole experiment.</h2><p class="sub r">The Word document goes away. The question, design, protocol, data and archive live in one place, with a record of who did what, and when.</p><p class="sro">A ring of six steps: question, design, protocol, data, archive and analysis. Only analysis is marked today.</p><p class="src r">Only the analysis step is available today. The rest is our plan.</p></div>
+<aside class="note">Right now we are an add-on, and we know it. Analysis is our way in. From there we work back through the whole experiment: the question, the design, the protocol, the data, the archive. Every step gets logged, so you always know who did what, and when. The lab always owns its data. It stays because everything is finally in one place.</aside></section>
+<section class="scene center" id="s-exit" data-f="worth" aria-label="18 of 24">
+<div class="copy"><p class="k r">Why that matters</p><h2 class="r">Buyers pay for where work lives.</h2><p class="sub r">In 2025 Siemens bought Dotmatics, software for research labs, for $5.1 billion. In 2010 Oracle agreed to pay $685 million for Phase Forward, software for clinical trials.</p><p class="src r">For comparison only. Siemens, July 2025, enterprise value. Oracle, April 2010.</p></div>
+<aside class="note">Here is why that matters to you. Last year Siemens bought Dotmatics, which makes software for research labs, for five point one billion dollars. Back in 2010 Oracle agreed to pay six hundred and eighty-five million for Phase Forward, which ran the data for clinical trials. We are tiny next to them. But that is what it is worth to be the place where the work lives.</aside></section>
+<section class="scene side" id="s-model" data-f="market" aria-label="19 of 24">
+<div class="copy"><p class="k r">How we make money</p><h2 class="r">A license, then a fee for every project.</h2><ul class="pr r"><li><b>$5K to $8K</b><span>a month, per lab</span></li><li><b>$20K+</b><span>for each industry project</span></li></ul><p class="sub r">58,600 US research groups at $5,000 a month make a $3.5 billion market. About $1 billion of it has data waiting today.</p><p class="src r">Our estimates. <span class="flag">To confirm: list price.</span></p></div>
+<aside class="note">We charge a license, five to eight thousand dollars a month, and then a fee for each big project. Industry projects start around twenty thousand. The goal is contracts by the year, because that is how grants work. By our count there are about fifty-eight thousand research groups in the US, which makes this a three and a half billion dollar market. We think almost a third of them have data waiting right now and nobody to read it.</aside></section>
+<section class="scene side" id="s-team" data-f="field" aria-label="20 of 24">
+<div class="team"><figure class="r"><img src="logan.jpg" alt="Portrait of Logan Beharry"><figcaption><b>Logan Beharry</b><i>Co-founder and CEO</i><span>Caltech and USC Keck. Built AI tools for biology labs before Artemis.</span></figcaption></figure><figure class="r"><img src="bella.jpg" alt="Portrait of Bella Germano"><figcaption><b>Bella Germano</b><i>Co-founder and COO</i><span>Caltech. Researcher at Cedars-Sinai, finishing a Johns Hopkins master’s.</span></figcaption></figure></div><div class="copy"><p class="k r">The team</p><h2 class="r">We have stood in that line.</h2><p class="sub r">We met at Caltech, one of us drawn to the computer and one to the bench.</p></div>
+<aside class="note">We are the right people for this because we have stood in that line. Bella and I met at Caltech. I went toward the computer, and built AI tools for biology labs before this one. Bella went toward the bench, and works at Cedars-Sinai while finishing a master’s at Johns Hopkins.</aside></section>
+<section class="scene center" id="s-ask" data-f="raise" aria-label="21 of 24">
+<div class="copy"><p class="k r">The raise</p><h2 class="r">From a service to the tool.</h2><p class="sub r">Labs already pay us, and in December we won our first $150,000. Much of the work still runs through two people. This round builds the product that runs without us.</p><p class="src r">Won in a pitch competition, now closing. <span class="flag">To confirm: terms of the round.</span></p></div>
+<aside class="note">So why three million? In November, labs paid us. In December, we won our first hundred and fifty thousand dollars. That shows people want this. But today a lot of the work still runs through Bella and me, and that does not grow. Three million dollars turns what the two of us do into a product that any lab can run on.</aside></section>
+<section class="scene side" id="s-plan" data-f="plan" aria-label="22 of 24">
+<div class="copy"><p class="k r">What $3M builds</p><h2 class="r">One piece of work at each level.</h2><ul class="lv r"><li><b>Why, $800K.</b> A home for the experiment.</li><li class="t"><b>How, $1.4M.</b> Analysis that runs itself, and scientists who check it.</li><li class="o"><b>With what, $500K.</b> Computing and security.</li></ul><p class="src r">The last $300K brings it to labs. <span class="flag">To confirm: the split.</span></p></div>
+<aside class="note">The money follows the same three levels. Why: eight hundred thousand builds the place where a lab writes its question and plans its experiment. How: one point four million makes the analysis run itself, with scientists checking the answers. With what: half a million for computing, security and connections to the instruments. The last three hundred thousand takes it to labs.</aside></section>
+<section class="scene side" id="s-path" data-f="hill" aria-label="23 of 24">
+<div class="copy"><p class="k r">Where it gets us</p><h2 class="r">Sixty labs in two years.</h2><p class="sub r">We start with labs that map tissue cell by cell. They ask the same kinds of question, so the same tools serve them all. Next come the drug companies that fund their work.</p><p class="sro">Monthly revenue targets: $75,000 and 12 labs at month 9, $300,000 and 60 labs at month 24, $880,000 and 176 labs at the end of 2029.</p><p class="src r">Monthly subscription revenue, to scale. Targets, not results. <span class="flag">To confirm: the two-year target.</span></p></div>
+<aside class="note">Here is where that gets us. Twelve labs in nine months. Sixty in two years, which is three hundred thousand dollars a month. By the end of 2029, a hundred and seventy-six labs, and that is still one percent of the labs we could serve. We start with one kind of customer, labs that map tissue cell by cell, because the same tools answer the same questions for all of them.</aside></section>
+<section class="scene center" id="s-close" data-f="close" aria-label="24 of 24">
+<div class="copy"><p class="k r">7:30 AM, the next morning</p><h2 class="r">Dr. Petri asks a question.</h2><p class="sub r">Artemis handles the rest.</p></div>
+<aside class="note">And the next morning, at seven thirty, Dr. Petri walks in, asks a question, and gets to spend the day on it. We would love your help making that every lab’s morning. Thank you.</aside></section>
+
+<div id="notes" hidden tabindex="0" aria-label="Speaker notes"></div><p id="live" class="sro" aria-live="polite"></p>
+<nav id="bar" aria-label="Presentation controls">
+<button id="prev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<div id="track"><div id="fill"></div></div><span id="count"></span>
+<button id="nb" aria-label="Speaker notes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9"/></svg></button>
+<button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav></main>
+<script>
+{
+/* The moving picture behind the story. Every scene is a formation: a rule that
+   says where each glyph sits at a given moment. Moving between scenes blends one
+   formation into the next, so a frame depends only on (from, to, progress, time). */
+function makeEngine(newCanvas, count, serif, mono) {
+  const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2;
+  const COL = ['#f1f1ea', '#7f8a8c', '#53d6ba', '#f29a63'], WHITE = 0, GREY = 1, TEAL = 2, ORANGE = 3;
+  const GLYPHS = '.:-=+coxO0@ACGT*', RAMP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], DOT = 15;
+  const DNA = [11, 12, 13, 14], CELL = 40;
+  const N = count;
+  const rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+  const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const out = x => 1 - Math.pow(1 - clamp(x), 3);
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  // Glyph atlas: one row per colour, one cell per glyph.
+  const atlas = newCanvas(GLYPHS.length * CELL, COL.length * CELL);
+  { const g = atlas.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 30px ' + mono;
+    COL.forEach((c, r) => { g.fillStyle = c; [...GLYPHS].forEach((ch, k) => {
+      const x = k * CELL + CELL / 2, y = r * CELL + CELL / 2;
+      if (k === DOT) { g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); } else g.fillText(ch, x, y + 1); }); }); }
+
+  // Points on a regular grid inside a shape, about n of them, like type on a page.
+  function lattice(inside, hw, hh, n, aspect = 1.25) {
+    let step = Math.sqrt(4 * hw * hh / n), pts = [];
+    for (let pass = 0; pass < 7; pass++) {
+      pts = [];
+      for (let y = -hh + step / 2; y < hh; y += step * aspect) for (let x = -hw + step / 2; x < hw; x += step / aspect) if (inside(x, y)) pts.push([x, y]);
+      if (Math.abs(pts.length - n) < n * .015) break;
+      step *= Math.sqrt(pts.length / n);
+    }
+    return pts;
+  }
+  const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [p, q] = poly[j]; if ((b > y) !== (q > y) && x < (p - a) * (y - b) / (q - b) + a) c = !c; } return c; };
+  const hide = o => { o.a = 0; };
+
+  /* ---------- formations ---------- */
+  const F = {};
+
+  // Raw data: lines of sequence streaming past.
+  F.chaos = { hw: 1.4, hh: 1, prep(T, c) { this.c = c; }, at(i, o) {
+    const row = Math.floor(rnd(i, 1) * 46), dir = row % 2 ? 1 : -1, sp = .10 + rnd(row, 5) * .22;
+    let x = (rnd(i, 2) * 7 + dir * sp * this.c) % 7; if (x < 0) x += 7;
+    o.x = x - 3.5; o.y = (row / 45 - .5) * 2.7; o.a = .16 + rnd(i, 3) * .5; o.g = DNA[(rnd(i, 4) * 4) | 0]; o.c = rnd(i, 6) > .93 ? TEAL : GREY; o.k = .95; } };
+
+  // The dodecahedron from the logo, shaded in type.
+  const S3 = 1 / Math.sqrt(3), V = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { for (const c of [-1, 1]) V.push([a * S3, b * S3, c * S3]);
+    V.push([0, a / PHI * S3, b * PHI * S3], [a / PHI * S3, b * PHI * S3, 0], [a * PHI * S3, 0, b / PHI * S3]); }
+  const faces = [], edges = [];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const nrm of [[a, 0, b * PHI], [0, b * PHI, a], [b * PHI, a, 0]]) {
+    const L = Math.hypot(...nrm), n = nrm.map(v => v / L), dot = v => v[0] * n[0] + v[1] * n[1] + v[2] * n[2];
+    const idx = V.map((v, k) => [dot(v), k]).sort((p, q) => q[0] - p[0]).slice(0, 5).map(p => p[1]);
+    const ctr = [0, 1, 2].map(k => idx.reduce((s, q) => s + V[q][k], 0) / 5);
+    let u = V[idx[0]].map((v, k) => v - ctr[k]); const R = Math.hypot(...u); u = u.map(v => v / R);
+    const w = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+    const ang = q => { const d = V[q].map((v, k) => v - ctr[k]); return Math.atan2(d[0] * w[0] + d[1] * w[1] + d[2] * w[2], d[0] * u[0] + d[1] * u[1] + d[2] * u[2]); };
+    idx.sort((p, q) => ang(p) - ang(q)); faces.push({ n, ctr, u, w, R, idx });
+    idx.forEach((q, k) => { const r = idx[(k + 1) % 5]; if (q < r) edges.push([q, r]); else if (!edges.some(e => e[0] === r && e[1] === q)) edges.push([r, q]); });
+  }
+  const E = [...new Map(edges.map(e => [e.join(), e])).values()].map(([p, q]) => [p, q, faces.map((f, k) => f.idx.includes(p) && f.idx.includes(q) ? k : -1).filter(k => k >= 0)]);
+  const penta = Array.from({ length: 5 }, (_, k) => [Math.cos(k * TAU / 5), Math.sin(k * TAU / 5)]);
+  const facePts = lattice((x, y) => inPoly(penta, x * 1.05, y * 1.05), 1, 1, Math.floor(N / 12));
+  const rot = (v, ry, rx) => { const x = v[0] * Math.cos(ry) + v[2] * Math.sin(ry), z = -v[0] * Math.sin(ry) + v[2] * Math.cos(ry); return [x, v[1] * Math.cos(rx) - z * Math.sin(rx), v[1] * Math.sin(rx) + z * Math.cos(rx)]; };
+  function solid(opts) { return { hw: 1.05, hh: 1.05, prep(T, c) {
+      this.T = T; const ry = .5 + c * .16, rx = .42 + Math.sin(c * .21) * .1; this.pulse = opts.pulse ? 1 + .012 * Math.sin(c * 1.6) : 1;
+      this.f = faces.map(f => ({ n: rot(f.n, ry, rx), c: rot(f.ctr, ry, rx), u: rot(f.u, ry, rx), w: rot(f.w, ry, rx), R: f.R }));
+      this.v = V.map(v => rot(v, ry, rx)); },
+    at(i, o) {
+      const fi = i % 12, q = (i / 12) | 0, f = this.f[fi], p = facePts[q]; if (!p) return o.x = 0, o.y = 0, hide(o);
+      const a = p[0] * f.R, b = p[1] * f.R, s = this.pulse;
+      o.x = (f.c[0] + f.u[0] * a + f.w[0] * b) * s; o.y = (f.c[1] + f.u[1] * a + f.w[1] * b) * s;
+      const lit = clamp(f.n[2] * .62 + f.n[0] * -.38 + f.n[1] * -.42), front = f.n[2] > 0;
+      const wave = Math.sin(o.x * 5 + o.y * 3 - this.T * 1.5 + fi);
+      o.g = RAMP[clamp(Math.round(1 + lit * 9 + wave * .9), 0, 10) | 0]; o.a = front ? .16 + lit * .8 : .05;
+      o.c = opts.levels ? [WHITE, TEAL, ORANGE][o.y < -.34 ? 0 : o.y < .34 ? 1 : 2] : (front && wave > .93 ? TEAL : WHITE); o.k = .92; },
+    draw(g, al, m) { g.lineWidth = Math.max(1, m.s * .006); for (const [p, q, fs] of E) { const a = this.v[p], b = this.v[q], seen = fs.some(k => this.f[k].n[2] > 0);
+        g.strokeStyle = seen ? 'rgba(241,241,234,' + al * .85 + ')' : 'rgba(120,150,150,' + al * .16 + ')';
+        g.beginPath(); g.moveTo(m.x + a[0] * m.s, m.y + a[1] * m.s); g.lineTo(m.x + b[0] * m.s, m.y + b[1] * m.s); g.stroke(); } } }; }
+  F.solid = solid({}); F.one = solid({ levels: true }); F.close = solid({ pulse: true });
+
+  // A molar. In the second view the pulp fills with immune cells.
+  const half = [[0, -.5], [.13, -.58], [.3, -.66], [.47, -.61], [.58, -.44], [.59, -.2], [.52, .02], [.48, .22], [.45, .5], [.37, .78], [.28, .87], [.2, .78], [.15, .52], [.09, .32], [0, .24]];
+  const toothPoly = (() => { const p = half.concat(half.slice(1, -1).reverse().map(([x, y]) => [-x, y])), r = []; for (let i = 0; i < p.length; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map(k => p[(i + k + p.length) % p.length]); for (let t = 0; t < 1; t += .125) { const h = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); r.push([h(0), h(1)]); } } return r; })();
+  const inPulp = (x, y) => { const ax = Math.abs(x); return (x * x / .1 + (y + .14) * (y + .14) / .036 < 1) || (y > -.1 && y < .66 && Math.abs(ax - (.24 + y * .09)) < .062 * (1 - y * .75)); };
+  const toothPts = lattice((x, y) => inPoly(toothPoly, x, y), .62, .9, Math.floor(N * .8)).map(([x, y]) => { let d = 9; for (const [a, b] of toothPoly) d = Math.min(d, Math.hypot(a - x, b - y)); return [x, y, d, inPulp(x, y)]; });
+  const pulpPts = lattice(inPulp, .62, .9, N - toothPts.length);
+  const tooth = sick => ({ hw: 1.2, hh: .95, prep(T, c) { this.T = T; this.c = c; }, at(i, o) {
+      const T = this.T, p = toothPts[i];
+      if (p) { [o.x, o.y] = p; const rim = p[2] < .035, scan = Math.abs(p[1] - (((this.c * .32) % 2.4) - 1.2)) < .05;
+        if (p[3]) { o.g = 1; o.a = sick ? .1 : .3; o.c = TEAL; } else { o.g = rim ? 9 : p[2] < .09 ? 5 : 1; o.a = (rim ? .95 : p[2] < .09 ? .5 : .28) * (sick ? .72 : 1); o.c = WHITE; }
+        if (scan && !sick) { o.a = Math.min(1, o.a + .4); o.c = TEAL; } o.k = .95; return; }
+      const q = pulpPts[i - toothPts.length]; if (!q) return o.x = 0, o.y = 0, hide(o);
+      const j = i * 1.7, inrush = out((T - .5 - rnd(i, 8) * 2.2) / 1.1);
+      o.x = q[0] + Math.sin(this.c * 2.2 + j) * .012; o.y = q[1] + Math.cos(this.c * 1.9 + j) * .012;
+      if (sick) { o.y = mix(1.1, o.y, inrush); o.g = DOT; o.c = rnd(i, 9) > .28 ? ORANGE : WHITE; o.a = inrush * .95; o.k = .72; }
+      else { o.g = 6; o.c = TEAL; o.a = .55; o.k = .85; } },
+    draw(g, al, m) { if (!sick || this.T < 2) return; const f = al * clamp((this.T - 2) / .8); const two = m.px / m.s > .06; m.label(g, f, two ? 'IMMUNE' : 'IMMUNE CELLS', .1, -.14, .76, -.3); if (two) m.text(g, f, 'CELLS', .78, -.288 + 1.35 * m.px / m.s, 'left', ORANGE); } });
+  F.toothQ = tooth(false); F.toothA = tooth(true);
+
+  // Five people, five growing stacks of data.
+  const per = Math.floor(N / 5), headN = Math.floor(per * .2);
+  const headPts = lattice((x, y) => (x * x + (y + .09) * (y + .09) < .0056) || (y > .015 && y < .13 && Math.abs(x) < .125 - (.13 - y) * .35 && x * x / .0156 + (y - .13) * (y - .13) / .0132 < 1), .16, .2, headN);
+  const stackPts = lattice(() => true, .19, .52, per - headN).sort((a, b) => b[1] - a[1]);
+  F.lab = { hw: 1.36, hh: .95, prep(T, c) { this.T = T; this.c = c; }, at(i, o) {
+      const w = i % 5, q = (i / 5) | 0, cx = (w - 2) * .56;
+      if (q < headN) { const p = headPts[q]; if (!p) return o.x = cx, o.y = -.5, hide(o); o.x = cx + p[0]; o.y = p[1] - .56; o.g = 9; o.c = WHITE; o.a = .95; o.k = .8; return; }
+      const p = stackPts[q - headN]; if (!p) return o.x = cx, o.y = .3, hide(o);
+      const f = (q - headN) / stackPts.length, on = clamp((this.T * .42 - .15 - w * .1 - f) * 9);
+      o.x = cx + p[0]; o.y = p[1] + .28 - (1 - on) * .1; o.g = DNA[(rnd(i, Math.floor(this.c * 1.4 + rnd(i) * 9)) * 4) | 0]; o.a = on * (.3 + rnd(i, 3) * .55); o.c = rnd(i, 7) > .86 ? TEAL : GREY; o.k = .95; },
+    draw(g, al, m) { for (let w = 0; w < 5; w++) m.text(g, al * clamp((this.T - 2.2 - w * .16) / .5), '300 GB', (w - 2) * .56, .9, 'center', WHITE); } };
+
+  // The line everyone joins: long, folded, barely moving, one narrow door.
+  F.queue = { hw: 1.4, hh: .95, prep(T, c) { this.c = c; }, at(i, o) {
+      const lanes = 6, u = ((i / N) + this.c * .0035) % 1, s = u * lanes, L = Math.min(lanes - 1, s | 0), f = s - L, across = ((i * 7) % 5 - 2) * .033;
+      const right = L % 2 === 0, turn = .06; let x = (right ? f : 1 - f) * 2.3 - 1.15, y = -.72 + L * .29 + across;
+      if (f > 1 - turn && L < lanes - 1) { const a = (f - (1 - turn)) / turn; y += a * .145; x += (right ? 1 : -1) * Math.sin(a * Math.PI / 2) * .09; } else if (f < turn && L > 0) { const a = 1 - f / turn; y -= a * .145; x += (right ? -1 : 1) * Math.sin(a * Math.PI / 2) * .09; }
+      o.x = x; o.y = y; const party = Math.floor(u * 25) % 5; o.g = [9, 5, 11, 8, 3][party]; o.c = party === 2 ? TEAL : party === 0 ? WHITE : GREY; o.a = .32 + (party === 0 ? .4 : party === 2 ? .45 : .22); o.k = .9; },
+    draw(g, al, m) { const y = m.y + .73 * m.s, x = m.x - 1.24 * m.s; g.strokeStyle = 'rgba(242,154,99,' + al + ')'; g.lineWidth = Math.max(1.5, m.s * .008); g.beginPath(); g.moveTo(x, y - .13 * m.s); g.lineTo(x, y - .035 * m.s); g.moveTo(x, y + .035 * m.s); g.lineTo(x, y + .13 * m.s); g.stroke(); m.text(g, al, 'ONE ANALYST', -1.24, .95, 'left', ORANGE); } };
+
+  // Eight months, one dot a day.
+  const DAYS = 240, perDay = Math.floor(N / DAYS);
+  F.months = { hw: 1.3, hh: .86, prep(T, c) { this.T = T; this.c = c; }, at(i, o) {
+      const d = i % DAYS, q = (i / DAYS) | 0; if (q >= perDay) return o.x = 0, o.y = 0, hide(o);
+      const mo = (d / 30) | 0, dd = d % 30, cx = (mo % 4 - 1.5) * .66 + (dd % 6 - 2.5) * .088, cy = ((mo / 4 | 0) - .5) * .86 + ((dd / 6 | 0) - 2) * .115;
+      const r = Math.sqrt(q / perDay) * .015, a = q * 2.4, on = clamp((this.T - .8 - d * .0165) * 5);
+      o.x = cx + Math.cos(a) * r; o.y = cy + Math.sin(a) * r; o.g = DOT; o.k = .4; o.c = on > .5 ? ORANGE : GREY; o.a = mix(.16, .95, on); },
+    draw(g, al, m) { for (let d = 0; d < DAYS; d++) { const mo = (d / 30) | 0, dd = d % 30, on = clamp((this.T - .8 - d * .0165) * 5); if (on < .02) continue; g.globalAlpha = al * on; g.fillStyle = COL[ORANGE]; g.beginPath(); g.arc(m.x + ((mo % 4 - 1.5) * .66 + (dd % 6 - 2.5) * .088) * m.s, m.y + (((mo / 4 | 0) - .5) * .86 + ((dd / 6 | 0) - 2) * .115) * m.s, .024 * m.s, 0, TAU); g.fill(); } g.globalAlpha = 1;
+      for (let k = 0; k < 8; k++) m.text(g, al * .8, 'MONTH ' + (k + 1), (k % 4 - 1.5) * .66 - .25, ((k / 4 | 0) - .5) * .86 + .36, 'left', GREY); } };
+
+  // The eye, for Marr's Vision. It opens, looks, and the iris turns.
+  const irisN = Math.floor(N * .3), irisPts = lattice((x, y) => { const r = Math.hypot(x, y); return r < .47; }, .47, .47, irisN, 1.07);
+  const lidPts = lattice((x, y) => x * x / 2.1 + y * y / .62 < 1 && Math.hypot(x, y) > .49, 1.45, .8, N - irisPts.length);
+  F.eye = { hw: 1.45, hh: .8, prep(T, c) { this.T = T; this.c = c; const blink = Math.exp(-Math.pow((((T + 1.2) % 6.5) - 6.1) * 7, 2)); this.o = out((T - .7) / 1.5) * (1 - blink * .96); this.lx = Math.sin(c * .55) * .05 * clamp(T - 2.4); this.pr = .2 + .025 * Math.sin(c * .9); },
+    lid(x, up) { const e = 1 - x * x / 2; return (up ? -.66 : .46) * Math.max(0, e) * this.o; },
+    at(i, o) {
+      const p = irisPts[i];
+      if (p) { o.x = p[0] + this.lx; o.y = p[1]; const r = Math.hypot(p[0], p[1]), th = Math.atan2(p[1], p[0]) + this.c * .07 * (r > .33 ? 1 : -1), vis = o.y > this.lid(o.x, true) && o.y < this.lid(o.x, false);
+        const band = Math.sin(r * 46) * .5 + .5, sp = Math.sin(th * 7 + r * 9) * .5 + .5; o.g = DOT; o.k = .8; o.c = th % TAU > .15 && th % TAU < .95 && band > .5 ? TEAL : WHITE;
+        o.a = !vis || r < this.pr ? 0 : .1 + .85 * band * (.35 + .65 * sp); return; }
+      const q = lidPts[i - irisPts.length]; if (!q) return o.x = 0, o.y = 0, hide(o);
+      o.x = q[0]; o.y = q[1]; const up = this.lid(q[0], true), dn = this.lid(q[0], false), near = Math.min(Math.abs(q[1] - up), Math.abs(q[1] - dn)), inside = q[1] > up && q[1] < dn;
+      const crease = Math.abs(q[1] - (up * 1.1 - .12)) < .018; o.c = near < .024 ? WHITE : GREY; o.k = .92;
+      if (near < .024) { o.g = 9; o.a = .95; } else if (inside) { const e = clamp(1 - Math.abs(q[0]) / 1.4); o.g = RAMP[2 + (e * 4.4 | 0)]; o.a = .22 + e * .42; } else { o.g = crease ? 4 : 0; o.a = crease ? .5 : .28 * clamp(1.15 - Math.hypot(q[0] / 1.45, q[1] / .8)); } },
+    draw(g, al, m) { if (this.o < .3) return; const x = m.x + this.lx * m.s, y = m.y; g.lineWidth = Math.max(1, m.s * .005); const f = al * clamp((this.o - .3) / .5);
+      g.strokeStyle = 'rgba(241,241,234,' + f + ')'; g.beginPath(); g.arc(x, y, .485 * m.s, Math.PI * .155, Math.PI * .845, true); g.stroke();
+      g.strokeStyle = 'rgba(241,241,234,' + f * .35 + ')'; g.beginPath(); g.arc(x, y, this.pr * m.s, 0, TAU); g.stroke(); g.fillStyle = 'rgba(241,241,234,' + f + ')'; g.beginPath(); g.arc(x - .07 * m.s, y - .07 * m.s, .03 * m.s, 0, TAU); g.fill(); } };
+
+  // Marr's three levels as three sheets, each with its own order.
+  const sheetN = Math.floor(N / 3), LV = [WHITE, TEAL, ORANGE], sq = lattice(() => true, 1, 1, sheetN, 1), disc = Array.from({ length: sheetN }, (_, k) => { const ring = 1 + (k % 9), a = rnd(k, 2) * TAU; return [Math.cos(a) * ring / 9, Math.sin(a) * ring / 9, ring]; });
+  function sheets(apart, names = ['WHY', 'HOW', 'WITH WHAT'], nk = 1) { return { hw: 1.28, hh: 1.02, prep(T, c) { this.T = T; this.c = c; this.sp = apart ? .3 + .7 * out((T - .3) / 2) : 1; },
+      place(L, x, y) { const t = this.c * .1 * (apart ? 0 : 1) + .62, X = x * Math.cos(t) - y * Math.sin(t), Y = x * Math.sin(t) + y * Math.cos(t), dx = apart ? [-.3, .2, -.1][L] * this.sp : 0, dy = apart ? [-.05, 0, .06][L] * this.sp : 0, bob = Math.sin(this.c * .8 + L * 1.3) * .018;
+        return [X * .82 + dx, Y * .235 + (L - 1) * .63 + dy + bob]; },
+      at(i, o) {
+        const L = i % 3, q = (i / 3) | 0, rise = out((this.T - L * .35) / 1.1); let p;
+        if (L === 0) { p = disc[q]; if (!p) return o.x = 0, o.y = 0, hide(o); const on = Math.sin(p[2] * .9 - this.c * 2.2); o.g = p[2] === 1 ? 10 : 6; o.a = .2 + .7 * clamp(on) + (p[2] === 1 ? .5 : 0); }
+        else if (L === 1) { const lane = q % 14, u = (rnd(q, 3) + this.c * .035) % 1; p = [u * 2 - 1, (lane / 13 - .5) * 1.9 * (.35 + .65 * Math.abs(Math.cos(u * Math.PI * 1.5))) ]; o.g = 11 + (q % 4); o.a = .42 + .5 * clamp(Math.sin(u * 20 + lane)); }
+        else { p = sq[q]; if (!p) return o.x = 0, o.y = 0, hide(o); const gx = Math.abs(((p[0] + 1) * 4) % 1 - .5), gy = Math.abs(((p[1] + 1) * 4) % 1 - .5), pad = gx < .27 && gy < .27; o.g = pad ? 9 : 0; o.a = pad ? .4 + .5 * clamp(Math.sin(this.c * 1.7 + Math.floor((p[0] + 1) * 4) * 2.1 + Math.floor((p[1] + 1) * 4) * 3.7)) : .3; }
+        [o.x, o.y] = this.place(L, p[0], p[1]); o.y += (1 - rise) * .16; o.a = Math.min(1, o.a) * (apart ? .72 : 1); o.c = LV[L]; o.k = .86; },
+      draw(g, al, m) { 
+        for (let L = 0; L < 3; L++) { const f = al * clamp((this.T - .5 - L * .45) / .6), c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => this.place(L, p[0], p[1]));
+          if (L) { g.strokeStyle = 'rgba(241,241,234,' + f * .22 + ')'; g.lineWidth = 1; g.beginPath(); c.forEach((p, k) => g[k ? 'lineTo' : 'moveTo'](m.x + p[0] * m.s, m.y + p[1] * m.s)); g.closePath(); g.stroke(); }
+          m.text(g, f, names[L], L ? Math.min(1.24 - names[L].length * .042, c.reduce((s, p) => Math.max(s, p[0]), -9) - .16) : this.place(0, 0, 0)[0] + .62, L ? c.reduce((s, p) => Math.min(s, p[1]), 9) - .02 : this.place(0, 0, 0)[1] - .2, 'left', LV[L], nk); }
+        if (apart) { const t = (this.c * .16) % 2, k = t < 1 ? t : 2 - t, a = this.place(0, 0, 0), b = this.place(1, 0, 0), d = this.place(2, 0, 0), w = k < .5 ? [mix(a[0], b[0], ease(k * 2)), mix(a[1], b[1], ease(k * 2))] : [mix(b[0], d[0], ease(k * 2 - 1)), mix(b[1], d[1], ease(k * 2 - 1))];
+          g.setLineDash([m.s * .02, m.s * .025]); g.strokeStyle = 'rgba(241,241,234,' + al * .4 + ')'; g.beginPath(); [a, b, d].forEach((p, q) => g[q ? 'lineTo' : 'moveTo'](m.x + p[0] * m.s, m.y + p[1] * m.s)); g.stroke(); g.setLineDash([]);
+          const X = m.x + w[0] * m.s, Y = m.y + w[1] * m.s, r = m.s * .032; g.fillStyle = 'rgba(241,241,234,' + al + ')'; g.beginPath(); g.arc(X, Y - r * 1.5, r * .8, 0, TAU); g.fill(); g.beginPath(); g.arc(X, Y + r * .7, r * 1.25, Math.PI, 0); g.fill(); } } }; }
+  F.levels = sheets(false); F.split = sheets(true, ['WORD DOCUMENT', 'THE QUEUE', 'HARD DRIVE']); F.plan = sheets(false, ['$800K', '$1.4M', '$500K'], 1.7);
+
+  // Data pours into the screen; the picture itself sits on top in the page.
+  F.pour = { hw: 1.2, hh: .82, prep(T, c) { this.T = T; this.c = c; }, at(i, o) {
+      const asp = 9 / 16, W = 1.03, H = W * asp;
+      if (i % 5 < 2) { const u = rnd(i, 2) * 4 + this.c * .02, s = u % 4, f = s % 1 * 2 - 1; [o.x, o.y] = s < 1 ? [f * W, -H] : s < 2 ? [W, f * H] : s < 3 ? [-f * W, H] : [-W, -f * H]; const sp = (rnd(i, 4) ** 3) * .16; o.x += (rnd(i, 5) - .5) * sp; o.y += (rnd(i, 6) - .5) * sp; o.g = 9; o.c = TEAL; o.a = .25 + .5 * clamp(Math.sin(u * 5 - this.c * 1.6)); o.k = .7; return; }
+      const u = (rnd(i, 2) + this.c * (.05 + rnd(i, 7) * .05)) % 1, lane = rnd(i, 3) - .5; o.y = mix(-1.75, -H, u); o.x = lane * mix(2.9, .8, ease(u)); o.g = DNA[(rnd(i, 4) * 4) | 0]; o.c = rnd(i, 8) > .85 ? TEAL : GREY; o.a = (.15 + .6 * u) * clamp((1 - u) * 9); o.k = .95; } };
+
+  // The life of an experiment. One stop is lit today; the rest are the road ahead.
+  const STOPS = ['QUESTION', 'DESIGN', 'PROTOCOL', 'DATA', 'ARCHIVE', 'ANALYSIS'], nodeN = Math.floor(N * .11), nodePts = lattice((x, y) => x * x + y * y < .0225, .15, .15, nodeN, 1.05);
+  F.ring = { hw: 1.2, hh: 1.02, pos(k) { const a = -Math.PI / 2 + k * TAU / 6 + TAU / 12; return [Math.cos(a) * .8, Math.sin(a) * .7]; }, prep(T, c) { this.T = T; this.c = c; }, at(i, o) {
+      if (i < nodeN * 6) { const k = i % 6, p = nodePts[(i / 6) | 0], [x, y] = this.pos(k); if (!p) return o.x = x, o.y = y, hide(o); o.x = x + p[0]; o.y = y + p[1]; const now = k === 5, r = Math.hypot(p[0], p[1]);
+        const lit = clamp((this.T - 1.6 - k * .45) / .5); o.g = now ? DOT : r > .125 ? 9 : 0; o.k = now ? .8 : .85; o.c = now ? TEAL : WHITE; o.a = now ? .95 : r > .125 ? .25 + .5 * lit : .3; return; }
+      const u = (rnd(i, 1) + this.c * .022) % 1, a = u * TAU - Math.PI / 2 + TAU / 12, w = (rnd(i, 2) - .5) * .05, inner = i % 3 === 0;
+      if (inner) { const tk = Math.floor(rnd(i, 3) * 60) / 60 * TAU, on = clamp(Math.cos(tk - this.c * .5) * 3 - 1.7); o.x = Math.cos(tk) * (.44 + rnd(i, 4) * .05); o.y = Math.sin(tk) * (.29 + rnd(i, 4) * .035); o.g = 1; o.c = on > .2 ? ORANGE : GREY; o.a = .25 + on * .7; o.k = .85; return; }
+      o.x = Math.cos(a) * (.8 + w); o.y = Math.sin(a) * (.7 + w); o.g = DNA[i % 4]; o.c = GREY; o.a = .12 + rnd(i, 5) * .4; o.k = .85; for (let k = 0; k < 6; k++) { const [x, y] = this.pos(k); if ((o.x - x) ** 2 + (o.y - y) ** 2 < .03 || (Math.abs(o.x - x) < .26 && o.y > y && o.y < y + .4)) o.a = 0; } },
+    draw(g, al, m) { STOPS.forEach((s, k) => { const [x, y] = this.pos(k), f = al * clamp((this.T - .5 - k * .2) / .5); const ly = y + .175 + .95 * m.px / m.s; m.text(g, f, s, x, ly, 'center', k === 5 ? TEAL : WHITE); m.text(g, f * .9, k === 5 ? 'TODAY' : 'NEXT', x, ly + 1.3 * m.px / m.s, 'center', k === 5 ? TEAL : GREY, .85); });
+      m.text(g, al, 'THE LOG', 0, -.03, 'center', ORANGE); m.text(g, al * .9, 'WHO  WHAT  WHEN', 0, -.03 + 1.6 * m.px / m.s, 'center', GREY, .8); } };
+
+  // A number set in type.
+  function word(str, hw, hh) { const w = 900, h = 300, c = newCanvas(w, h), g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 260; do { fs -= 6; g.font = '600 ' + fs + 'px ' + serif; } while (g.measureText(str).width > w * .97);
+    g.fillText(str, w / 2, h / 2 + 8); const d = g.getImageData(0, 0, w, h).data, k = 2 * hw / w;
+    const pts = lattice((x, y) => { const px = Math.round(x / k + w / 2), py = Math.round(y / k + h / 2); return px >= 0 && py >= 0 && px < w && py < h && d[(py * w + px) * 4 + 3] > 130; }, hw, h * k / 2, Math.floor(N * .97), 1.1);
+    return { hw, hh, prep(T, c) { this.T = T; this.c = c; }, at(i, o) { const p = pts[i]; if (!p) return o.x = 0, o.y = 0, hide(o); o.x = p[0]; o.y = p[1]; const sweep = Math.sin(p[0] * 2.4 - this.c * 1.1 + p[1]); o.g = RAMP[8 + (rnd(i, Math.floor(this.c * 2 + rnd(i) * 7)) * 2.9 | 0)]; o.c = sweep > .9 ? TEAL : WHITE; o.a = .8 + .2 * sweep; o.k = 1; } }; }
+  F.worth = word('$5.1B', 1.45, .56); F.raise = word('$3M', 1.45, .56);
+
+  // Money in against money out, drawn to scale.
+  const barA = Math.floor(N * 13 / 14), barAP = lattice(() => true, .36, .78, barA).sort((a, b) => b[1] - a[1]), barBP = lattice(() => true, .36, .06, N - barAP.length).sort((a, b) => b[1] - a[1]);
+  F.bars = { hw: 1.12, hh: 1.0, prep(T, c) { this.T = T; this.c = c; }, at(i, o) { const A = i < barAP.length, p = A ? barAP[i] : barBP[i - barAP.length]; if (!p) return o.x = 0, o.y = 0, hide(o);
+      const f = A ? i / barAP.length : (i - barAP.length) / barBP.length, on = clamp((out((this.T - .3) / (A ? 2.4 : .8)) * 1.06 - f) * 18); o.x = p[0] + (A ? -.46 : .46); o.y = (A ? p[1] : p[1] + .72) - (1 - on) * .06; o.g = 6 + (rnd(i, Math.floor(this.c * 1.2 + rnd(i) * 9)) * 4.9 | 0); o.c = A ? TEAL : ORANGE; o.a = on * (.42 + rnd(i, 3) * .55); o.k = .95; },
+    draw(g, al, m) { const f = al * clamp((this.T - 1.6) / .6); m.text(g, f, 'MONEY IN', -.46, .92, 'center', TEAL); m.text(g, f, 'COSTS', .46, .92, 'center', ORANGE); } };
+
+  // The market: a disc of labs. The solid core is the share with data waiting today.
+  const CORE = Math.sqrt(.3);
+  F.market = { hw: 1.25, hh: .8, prep(T, c) { this.T = T; this.c = c; this.l = out((T - 1) / 1.8) * CORE; }, at(i, o) { const r = Math.sqrt((i + .5) / N), a = i * 2.39996 + this.c * .05 * (1.3 - r); o.x = Math.cos(a) * r * 1.2; o.y = Math.sin(a) * r * .66; const lit = r < this.l; o.g = lit ? 9 : 4; o.c = lit ? TEAL : GREY; o.a = lit ? .95 : .5; o.k = .9; },
+    draw(g, al, m) { m.text(g, al * clamp((this.T - 2) / .6), '30% HAVE DATA WAITING (OUR ESTIMATE)', 0, .8, 'center', TEAL, .9); } };
+
+  // A published paper, read line by line until the open question turns up.
+  const ROWS = N < 4000 ? 31 : 44, COLS = N < 4000 ? 50 : 72, OPEN = 24, rowEnd = r => (r % 9 === 8 ? 0 : r < 3 ? [.7, .92, .45][r] : r % 9 === 7 ? .35 + rnd(r, 31) * .4 : .93 + rnd(r, 32) * .07);
+  F.paper = { hw: 1.3, hh: .98, prep(T, c) { this.T = T; this.c = c; this.s = clamp((T - .5) / 2) * (OPEN + 1); this.h = out((T - 2.5) / .9); }, at(i, o) {
+      const r = (i / COLS) | 0, q = i % COLS, u = q / COLS; if (r >= ROWS) { const e = rnd(i, 24) * 4, f = e % 1 * 2 - 1, k = e | 0; o.x = -.08 + (k < 2 ? f * .84 : k === 2 ? -.84 : .84); o.y = k < 2 ? (k ? .96 : -.96) : f * .96; o.g = 3; o.c = GREY; o.a = .6; o.k = .7; return; } if (u > rowEnd(r)) return o.x = u * 1.5 - .83, o.y = 0, hide(o);
+      const hit = r === OPEN, seen = r < this.s, now = Math.abs(r - this.s) < 1 && this.h <= 0; o.x = u * 1.5 - .83 + (hit ? .2 * this.h : 0); o.y = (r / (ROWS - 1) - .5) * 1.8;
+      o.g = 5 + (rnd(i, 23) * 10 | 0); o.k = r < 3 ? 1.05 : .86; o.c = hit && this.h > 0 || now ? TEAL : r < 3 ? WHITE : GREY; o.a = rnd(i, 22) < .15 ? 0 : hit ? mix(.6, 1, this.h) : now ? 1 : (seen ? .72 : .5) * mix(1, r < 3 ? .75 : .55, this.h); },
+    draw(g, al, m) { const f = al * clamp((this.T - 2.9) / .6), y = (OPEN / (ROWS - 1) - .5) * 1.8, x = -.83 + .2 * this.h; g.strokeStyle = 'rgba(83,214,186,' + f + ')'; g.lineWidth = Math.max(1, m.s * .006); g.strokeRect(m.x + (x - .03) * m.s, m.y + (y - .038) * m.s, 1.55 * m.s, .076 * m.s);
+      const w = 23 * m.px * .72 / m.s, ty = y + .09 + 1.1 * m.px / m.s; g.fillStyle = 'rgba(4,7,7,' + f * .92 + ')'; g.fillRect(m.x + (x - .03) * m.s, m.y + (y + .055) * m.s, (w + .06) * m.s, 1.75 * m.px); m.text(g, f, 'THE QUESTION LEFT OPEN', x, ty, 'left', TEAL); } };
+
+  // A quiet field behind the founders.
+  F.field = { hw: 1, hh: 1, prep(T, c) { this.c = c; }, at(i, o) { const w = Math.ceil(Math.sqrt(N * 1.9)), x = i % w, y = (i / w) | 0; o.x = (x / w - .5) * 4.6; o.y = (y / (N / w) - .5) * 2.7; const s = Math.sin(o.x * 1.9 + this.c * .5) * Math.cos(o.y * 2.3 - this.c * .35); o.g = s > .55 ? 2 : 0; o.c = s > .8 ? TEAL : GREY; o.a = (.28 + .46 * clamp(s)) * clamp((o.x + 2.3) * .7); o.k = .95; } };
+
+  // Subscription revenue a month, to scale, filled from left to right.
+  const MRR = [[0, 0], [9, 75], [24, 300], [36, 880]], TOP = 880, END = 36, mrr = x => { for (let k = 0; k < 3; k++) if (x <= MRR[k + 1][0]) return mix(MRR[k][1], MRR[k + 1][1], (x - MRR[k][0]) / (MRR[k + 1][0] - MRR[k][0])); return TOP; }, hy = v => .7 - v / TOP * 1.35;
+  const hillPts = lattice((x, y) => y > hy(mrr((x + 1.1) / 2.2 * END)) && y < .7, 1.1, .72, N);
+  F.hill = { hw: 1.28, hh: .98, prep(T, c) { this.T = T; this.c = c; this.x = -1.15 + 2.35 * ease((T - .3) / 3.4); }, at(i, o) { const p = hillPts[i]; if (!p) return o.x = 0, o.y = 0, hide(o); [o.x, o.y] = p; const on = clamp((this.x - p[0]) * 12), rim = p[1] - hy(mrr((p[0] + 1.1) / 2.2 * END)) < .045; o.g = rim ? 9 : 3 + (rnd(i, Math.floor(this.c + rnd(i) * 9)) * 5 | 0); o.c = rim ? WHITE : TEAL; o.a = on * (rim ? 1 : .3 + .5 * clamp((.7 - p[1]) / 1.35)); o.y += (1 - on) * .05; o.k = .92; },
+    draw(g, al, m) { [['MONTH 9', '12 LABS'], ['MONTH 24', '60 LABS'], ['END OF 2029', '176 LABS']].forEach(([a, n], k) => { const [mo, v] = MRR[k + 1], x = mo / END * 2.2 - 1.1, f = al * clamp((this.x - x + .12) * 8), y = hy(v); m.text(g, f, '$' + v + 'K', x - (k === 2 ? 0 : .03), y - .07, 'right', WHITE, 1.35); m.text(g, f, a, x, .82, 'right', GREY); m.text(g, f, n, x, .82 + 1.45 * m.px / m.s, 'right', GREY); }); } };
+
+  // One piece of tissue, twelve ways of reading it. One way matches best.
+  const pn = Math.floor(N / 12), blob = (x, y) => { const a = Math.atan2(y, x); return Math.hypot(x, y) < .19 + .022 * Math.sin(a * 3 + 1) + .014 * Math.sin(a * 5); }, bits = lattice(blob, .24, .24, pn, 1.08), core = (x, y) => Math.hypot(x + .05, (y - .02) * 1.2) < .1 || Math.hypot(x - .09, y + .08) < .055, BEST = 6;
+  F.panels = { hw: 1.12, hh: .86, prep(T, c) { this.T = T; this.c = c; this.w = clamp((T - 3) / .9); }, at(i, o) { const j = i % 12, p = bits[(i / 12) | 0], cx = (j % 4 - 1.5) * .54, cy = ((j / 4 | 0) - 1) * .54; if (!p) return o.x = cx, o.y = cy, hide(o);
+      const on = clamp((this.T - .5 - j * .13) * 3), err = j === BEST ? .03 : .12 + rnd(j, 41) * .3, shift = j === BEST ? 0 : (rnd(j, 42) - .5) * .09, t = core(p[0] + shift, p[1] + shift * .6) !== (rnd(i, 43) < err);
+      o.x = cx + p[0]; o.y = cy + p[1]; o.g = t ? DOT : 6; o.k = t ? .62 : .8; o.c = t ? ORANGE : GREY; o.a = on * (t ? .95 : .55) * (j === BEST ? 1 : mix(1, .32, this.w)); if (j === BEST && !t) { o.c = this.w > .5 ? TEAL : GREY; o.a = on * mix(.55, .8, this.w); } },
+    draw(g, al, m) { const f = al * this.w, x = (BEST % 4 - 1.5) * .54, y = ((BEST / 4 | 0) - 1) * .54; g.strokeStyle = 'rgba(83,214,186,' + f + ')'; g.lineWidth = Math.max(1.5, m.s * .007); g.strokeRect(m.x + (x - .255) * m.s, m.y + (y - .255) * m.s, .51 * m.s, .51 * m.s); } };
+
+  // A pair of lungs that breathes. The altered vessel cells light up late.
+  const seg = (x, y, a, b, c, d) => { const t = clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); };
+  const inLung = (x, y) => { const ax = Math.abs(x), t = (y + .6) / 1.3; if (ax < .045 && y > -.95 && y < -.42) return true; if (seg(ax, y, 0, -.44, .3, -.12) < .032) return true; if (t < 0 || t > 1) return false; return ax > .13 + .06 * t && ax < .16 + .56 * Math.sin(Math.min(1, t * 1.05 + .1) * Math.PI * .6) && y < .3 + .55 * ax && seg(ax, y, 0, -.44, .3, -.12) > .06; };
+  const lungPts = lattice(inLung, .78, .97, N, 1.12), spots = [[.42, .02], [.52, .3], [-.34, .16], [-.5, .42], [.34, -.22]];
+  F.lungs = { hw: 1.1, hh: .98, prep(T, c) { this.T = T; this.c = c; this.b = 1 + .022 * Math.sin(c * 1.5); }, at(i, o) { const p = lungPts[i]; if (!p) return o.x = 0, o.y = 0, hide(o); const air = Math.abs(p[0]) < .045 && p[1] < -.42; o.x = p[0] * (air ? 1 : this.b); o.y = p[1] * (air ? 1 : 1 + (this.b - 1) * .6);
+      let d = 9; for (const [a, b] of spots) d = Math.min(d, Math.hypot(p[0] - a, p[1] - b)); const hot = d < .085 && rnd(i, 51) < .75, on = hot ? clamp((this.T - 2.2 - rnd(i, 52) * 1.2) * 2) : 0, w = Math.sin(Math.hypot(p[0], p[1] + .4) * 9 - this.c * 1.5);
+      o.g = on > .3 ? DOT : 5 + (clamp(w * .5 + .5) * 4 | 0); o.k = on > .3 ? .78 : .92; o.c = on > .3 ? ORANGE : air || w > .82 ? WHITE : GREY; o.a = on > .3 ? .95 : .4 + .4 * clamp(w * .5 + .5); },
+    draw(g, al, m) { const f = al * clamp((this.T - 3.4) / .7), h = m.px / m.s, big = h > .06; m.label(g, f, 'ALTERED', .44, .0, big ? .8 : .74, big ? -.5 : -.6); m.text(g, f, 'VESSEL', big ? .82 : .76, (big ? -.488 : -.594) + 1.35 * h, 'left', ORANGE); m.text(g, f, 'CELLS', big ? .82 : .76, (big ? -.488 : -.594) + 2.7 * h, 'left', ORANGE); } };
+
+  // Six more questions, one small drawing each.
+  const poly = (x, y, P) => { let d = 9, s = 0, L = 0; for (let k = 0; k < P.length - 1; k++) { const q = seg(x, y, ...P[k], ...P[k + 1]), l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]); if (q < d) { d = q; s = L + l * clamp(((x - P[k][0]) * (P[k + 1][0] - P[k][0]) + (y - P[k][1]) * (P[k + 1][1] - P[k][1])) / (l * l)); } L += l; } return [d, s]; };
+  const COLON = [[-.2, .2], [-.2, -.17], [.2, -.17], [.2, .1], [.03, .16], [.03, .27]];
+  const ICON = [
+    (x, y) => inLung(x / .33, y / .33 + .08),
+    (x, y) => { const r = Math.hypot(x, y); if (r < .075) return true; if (r > .3) return false; const th = Math.atan2(y, x); for (let k = 0; k < 7; k++) { let d = th - (k * TAU / 7 + .3 * Math.sin(r * 13 + k * 2)); d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) * r < .026 - r * .045) return true; } return false; },
+    (x, y) => { if (Math.hypot(x + .15, y + .025) < .018) return false; return (x + .05) ** 2 / .048 + y * y / .0125 < 1 || (x > .12 && x < .29 && Math.abs(y) < (x - .1) * .8 && Math.abs(y) > (x - .22) * .9); },
+    (x, y) => { const [d, s] = poly(x, y, COLON); return d < .05 + .012 * Math.sin(s * 62); },
+    (x, y) => { for (let k = 0; k < 6; k++) { const cy = -.25 + k * .1, cx = .05 * Math.sin(cy * 8); if ((x - cx) ** 2 / .0095 + (y - cy) ** 2 / .0013 < 1 || (x - cx - .15) ** 2 / .0032 + (y - cy - .02) ** 2 / .0004 < 1) return true; } return false; },
+    (x, y) => { const w = .13 * Math.sin(y * 13); return Math.abs(y) < .29 && (Math.abs(x - w) < .026 || Math.abs(x + w) < .026 || (Math.abs(x) < Math.abs(w) && Math.abs(((y + 1) % .072) - .036) < .008)); }];
+  const iconN = Math.floor(N / 6), iconPts = ICON.map(f => lattice(f, .32, .32, iconN, 1.1)), INAME = ['NEWBORN LUNGS', 'ALZHEIMER’S', 'GUT NERVES', 'COLON CANCER', 'SPINAL CORD', 'BRAIN AGING'];
+  F.uses = { hw: 1.3, hh: .92, at(i, o) { const j = i % 6, p = iconPts[j][(i / 6) | 0], cx = (j % 3 - 1) * .86, cy = (j < 3 ? -.5 : .42); if (!p) return o.x = cx, o.y = cy, hide(o); const on = clamp((this.T - .6 - j * .42) * 2.2), w = Math.sin(p[0] * 9 + p[1] * 7 - this.c * 1.6 + j * 1.1); o.x = cx + p[0]; o.y = cy + p[1] + (1 - on) * .06; o.g = 6 + (clamp(w * .5 + .5) * 4 | 0); o.k = .9; o.c = w > .72 ? TEAL : WHITE; o.a = on * (.5 + .45 * clamp(w * .5 + .5)); }, prep(T, c) { this.T = T; this.c = c; },
+    draw(g, al, m) { INAME.forEach((n, j) => m.text(g, al * clamp((this.T - .9 - j * .42) / .5), n, (j % 3 - 1) * .86, (j < 3 ? -.5 : .42) + .36 + .5 * m.px / m.s, 'center', GREY, m.px / m.s > .06 ? .86 : 1)); } };
+
+  /* ---------- drawing ---------- */
+  const A = { x: 0, y: 0, a: 0, g: 0, c: 0, k: 1 }, B = { x: 0, y: 0, a: 0, g: 0, c: 0, k: 1 };
+  function place(shape, box) { const s = Math.min(box.w / 2 / shape.hw, box.h / 2 / shape.hh); const px = box.px;
+    return { x: box.x + box.w / 2, y: box.y + box.h / 2, s, px,
+      text(g, al, str, x, y, align, c, k = 1) { if (al <= .01) return; g.globalAlpha = clamp(al); g.fillStyle = COL[c]; g.textAlign = align; g.textBaseline = 'alphabetic'; g.font = '500 ' + (px * k).toFixed(1) + 'px ' + mono; if ('letterSpacing' in g) g.letterSpacing = (px * .12).toFixed(1) + 'px'; g.fillText(str, this.x + x * s, this.y + y * s); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.globalAlpha = 1; },
+      label(g, al, str, x, y, tx, ty) { g.strokeStyle = 'rgba(242,154,99,' + clamp(al) + ')'; g.lineWidth = Math.max(1, s * .004); g.beginPath(); g.moveTo(this.x + x * s, this.y + y * s); g.lineTo(this.x + (tx - .1) * s, this.y + ty * s); g.lineTo(this.x + tx * s, this.y + ty * s); g.stroke(); this.text(g, al, str, tx + .02, ty + .012, 'left', ORANGE); } }; }
+
+  /* from, to: formation names. boxA, boxB: where each sits. u: 0 to 1 progress.
+     Ta, Tb: seconds since each scene began. clock: seconds since the page opened. */
+  function frame(g, W, H, from, to, boxA, boxB, u, Ta, Tb, clock) {
+    g.globalAlpha = 1; g.fillStyle = '#040707'; g.fillRect(0, 0, W, H);
+    const b = place(F[to], boxB), a = place(F[from], boxA), v = ease(u), gx = mix(a.x, b.x, v), gy = mix(a.y, b.y, v), R = Math.max(W, H) * .55;
+    const glow = g.createRadialGradient(gx, gy, 0, gx, gy, R); glow.addColorStop(0, 'rgba(38,120,112,.20)'); glow.addColorStop(.55, 'rgba(20,70,68,.07)'); glow.addColorStop(1, 'rgba(4,7,7,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const step = Math.max(56, W / 20); g.strokeStyle = 'rgba(190,220,215,.032)'; g.lineWidth = 1; g.beginPath(); for (let x = (W / 2) % step; x < W; x += step) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = (H / 2) % step; y < H; y += step) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+    const moving = u < 1, FA = F[from], FB = F[to]; FB.prep(Tb, clock); if (moving && FA !== FB) FA.prep(Ta, clock);
+    const cell = Math.sqrt(1 / N), sa = a.s * Math.sqrt(4 * FA.hw * FA.hh) * cell, sb = b.s * Math.sqrt(4 * FB.hw * FB.hh) * cell, lo = Math.max(6, W * .0052), hi = Math.max(12, W * .0098), za = clamp(sa * 1.75, lo, hi), zb = clamp(sb * 1.75, lo, hi);
+    for (let i = 0; i < N; i++) {
+      FB.at(i, B); let x = b.x + B.x * b.s, y = b.y + B.y * b.s, al = B.a, gl = B.g, c = B.c, z = zb * B.k;
+      if (moving) { if (FA === FB) { A.x = B.x; A.y = B.y; A.a = B.a; A.g = B.g; A.c = B.c; A.k = B.k; } else FA.at(i, A);
+        const e = ease((u * 1.45) - rnd(i, 11) * .45), w = Math.sin(e * Math.PI), th = rnd(i, 12) * TAU, sw = w * Math.min(W, H) * .085 * (.3 + rnd(i, 13));
+        const ax = a.x + A.x * a.s, ay = a.y + A.y * a.s, vis = A.a > .02 ? 1 : 0, vb = B.a > .02 ? 1 : 0;
+        x = (vb || !vis ? mix(ax, x, e) : ax) + Math.cos(th + e * 3) * sw; y = (vb || !vis ? mix(ay, y, e) : ay) + Math.sin(th + e * 3) * sw;
+        al = mix(A.a, B.a, e); if (e < .5) { gl = A.g; c = A.c; } z = mix(za * A.k, zb * B.k, e); }
+      if (al < .025 || x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      g.globalAlpha = al > 1 ? 1 : al; g.drawImage(atlas, gl * CELL, c * CELL, CELL, CELL, x - z / 2, y - z / 2, z, z);
+    }
+    g.globalAlpha = 1;
+    if (moving && FA.draw) FA.draw(g, clamp(1 - u * 3.2), a);
+    if (FB.draw) { FB.draw(g, moving ? clamp((u - .72) / .28) : 1, b); } g.globalAlpha = 1;
+  }
+  return { frame, names: Object.keys(F), N };
+}
+
+const $ = id => document.getElementById(id), stage = $('stage'), cv = $('cv'), g = cv.getContext('2d', { alpha: false });
+const scenes = [...document.querySelectorAll('.scene')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+scenes.forEach(s => s.querySelectorAll('.r').forEach((e, i) => e.style.setProperty('--i', i)));
+let W = 0, H = 0, dpr = 1, cap = 2, eng = null, at = -1, prevF = 'chaos', prevBox = null, t0 = 0, prevT0 = 0, dur = 1.5, slow = 0, born = performance.now();
+const now = () => (performance.now() - born) / 1000;
+
+// Where a scene's picture sits, in canvas pixels.
+function box(k) {
+  const c = scenes[k].classList.contains('center'), tall = W <= H;
+  if (tall) return { x: W * .055, y: H * .035, w: W * .89, h: H * .4, px: Math.max(10.5, W * .027) };
+  if (c) return { x: W * .15, y: H * .05, w: W * .7, h: H * (H < 480 ? .46 : .53), px: Math.max(12, H * .0165) };
+  return { x: W * .455, y: H * .09, w: W * .51, h: H * (H < 480 ? .72 : .8), px: Math.max(12, H * .0168) };
+}
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(cap, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (at >= 0) prevBox = prevBox && box(at);
+  const shot = document.querySelector('.shot'), k = scenes.indexOf(shot.parentElement), b = box(k), s = Math.min(b.w / 2.4, b.h / 1.64);
+  shot.style.width = 2 * s + 'px'; shot.style.left = b.x + b.w / 2 - s + 'px'; shot.style.top = b.y + b.h / 2 - s * 9 / 16 + 'px';
+  if (calm && eng) paint();
+}
+function paint() {
+  const c = calm ? 12 : now(), T = calm ? 9 : c - t0, u = calm ? 1 : Math.min(1, T / dur), b = box(at);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  eng.frame(g, W, H, prevF, scenes[at].dataset.f, prevBox || b, b, u, calm ? 9 : c - prevT0, T, c);
+}
+// Watch what a frame costs to draw, not how far apart frames arrive: a phone saving
+// power runs at 30 a second and is still fine. Resize only right before a paint.
+let last = 0, drop = false;
+function loop(ms) {
+  requestAnimationFrame(loop);
+  if (document.hidden || !eng || (now() - t0 > 9 && ms - last < 30)) return;
+  last = ms; if (drop) { drop = false; cap = Math.max(W < 600 ? 1.5 : 1.25, cap - .25); size(); }
+  const a = performance.now(); paint(); const cost = performance.now() - a;
+  slow = cost > 14 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40 && cap > (W < 600 ? 1.5 : 1.25)) { slow = 0; drop = true; }
+}
+function go(k, fromHash) {
+  k = Math.max(0, Math.min(scenes.length - 1, k)); if (k === at) return;
+  const first = at < 0;
+  if (!first) { prevF = scenes[at].dataset.f; prevBox = box(at); prevT0 = t0; scenes[at].classList.remove('on', 'first'); }
+  at = k; t0 = now(); dur = first ? 3.4 : 1.55; if (first && k === 0) scenes[0].classList.add('first');
+  scenes[k].classList.add('on');
+  $('fill').style.setProperty('--p', (k + 1) / scenes.length); $('fill').style.transform = 'scaleX(' + (k + 1) / scenes.length + ')';
+  $('count').textContent = (k + 1) + ' / ' + scenes.length; $('notes').textContent = scenes[k].querySelector('.note').textContent; $('notes').scrollTop = 0; $('live').textContent = (k + 1) + ' of ' + scenes.length + '. ' + scenes[k].querySelector('h2').textContent;
+  if (!fromHash) try { history.replaceState(null, '', '#' + scenes[k].id.slice(2)); } catch (e) {}
+  if (calm) paint();
+}
+const next = () => go(at + 1), back = () => go(at - 1);
+const fromHash = () => { const k = scenes.findIndex(s => s.id === 's-' + location.hash.slice(1)); return k; };
+function notes() { const n = $('notes'); n.hidden = !n.hidden; $('nb').setAttribute('aria-pressed', !n.hidden); }
+function full() { const d = document, e = d.documentElement, on = d.fullscreenElement || d.webkitFullscreenElement; const p = on ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); if (p && p.catch) p.catch(() => {}); }
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('fs').hidden = true, $('fs').style.display = 'none';
+
+let idle; const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => stage.classList.add('idle'), 3200); };
+addEventListener('pointermove', wake); addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; wake(); const k = e.key;
+  if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('button')) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); back(); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(scenes.length - 1); else if (k === 'n' || k === 'N') notes(); else if (k === 'f' || k === 'F') full(); });
+let sx = 0, sy = 0, swiped = false, held = false;
+stage.addEventListener('pointerdown', e => { if (e.isPrimary === false) { swiped = true; return; } sx = e.clientX; sy = e.clientY; swiped = false; held = !!e.target.closest('#bar,#notes'); wake(); });
+stage.addEventListener('pointerup', e => { if (held || swiped || e.isPrimary === false) return; const dx = e.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - sy) * 1.3) { swiped = true; dx < 0 ? next() : back(); } });
+stage.addEventListener('pointercancel', () => { swiped = true; });
+stage.addEventListener('click', e => { if (held || swiped || e.target.closest('#bar,#notes')) return; e.clientX < W * .28 ? back() : next(); });
+$('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
+$('prev').addEventListener('click', back); $('next').addEventListener('click', next); $('nb').addEventListener('click', notes); $('fs').addEventListener('click', full);
+addEventListener('hashchange', () => { const k = fromHash(); if (k >= 0) go(k, true); }); addEventListener('resize', size);
+
+function start() {
+  if (eng) return; size();
+  eng = makeEngine((w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, Math.min(W, H) < 600 ? 2800 : 4600, "'Source Serif 4',Georgia,serif", "'JetBrains Mono',Menlo,monospace");
+  born = performance.now(); go(Math.max(0, fromHash()), true); wake(); if (!calm) requestAnimationFrame(loop);
+}
+const fonts = document.fonts ? Promise.all(["600 40px 'Source Serif 4'", "400 40px 'Source Serif 4'", "600 30px 'JetBrains Mono'", "500 14px 'JetBrains Mono'"].map(f => document.fonts.load(f, '$5.13MB ACGT'))).catch(() => {}) : Promise.resolve();
+Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(start);
+}
+</script></body></html>
